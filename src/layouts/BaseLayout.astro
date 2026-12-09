@@ -24,7 +24,18 @@ const {
         <a href="/" class="brand">
           <strong>Porul.in</strong> <span class="tamil">பொருள்</span>
         </a>
-        <nav class="nav-links">
+
+        <button
+          id="menu-toggle"
+          class="menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          Menu +
+        </button>
+
+        <nav id="nav-menu" class="nav-links">
           <a href="/">Stories</a>
           <a href="/stories/orbit-laser-cutting">Sample Feature</a>
           <a href="#feature-cta" class="enquire-btn">Enquire</a>
@@ -42,12 +53,26 @@ const {
         <p>Independent industrial reporting &amp; MSME support</p>
       </div>
     </footer>
+
+    <script>
+      // @ts-nocheck
+      const btn = document.getElementById("menu-toggle");
+      const menu = document.getElementById("nav-menu");
+
+      if (btn && menu) {
+        btn.addEventListener("click", () => {
+          const isOpen = menu.classList.toggle("open");
+          btn.textContent = isOpen ? "Menu −" : "Menu +";
+          btn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+    </script>
   </body>
 </html>
 
 <style>
   .site-header {
-    background: rgba(250, 248, 245, 0.92);
+    background: rgba(250, 248, 245, 0.94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     padding: 0.9rem 0;
@@ -60,6 +85,7 @@ const {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    position: relative;
   }
   .brand {
     color: var(--text);
@@ -68,10 +94,23 @@ const {
     display: flex;
     align-items: center;
     gap: 0.45rem;
+    white-space: nowrap;
   }
   .tamil {
     font-size: 0.95rem;
     color: var(--muted);
+  }
+  .menu-btn {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .nav-links {
     display: flex;
@@ -83,6 +122,7 @@ const {
     text-decoration: none;
     font-size: 0.92rem;
     font-weight: 500;
+    white-space: nowrap;
   }
   .nav-links a:hover {
     color: var(--text);
@@ -93,9 +133,6 @@ const {
     padding: 0.45rem 1rem;
     border-radius: 6px;
     font-weight: 600;
-  }
-  .enquire-btn:hover {
-    opacity: 0.92;
   }
   .site-footer {
     border-top: 1px solid var(--border);
@@ -108,5 +145,28 @@ const {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  @media (max-width: 768px) {
+    .menu-btn {
+      display: inline-block;
+    }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.9rem);
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-links.open {
+      display: flex;
+    }
   }
 </style>
