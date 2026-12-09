@@ -194,13 +194,13 @@ import { orbitStory } from "../../data/orbitStory.js";
     transition: width 0.08s linear;
   }
 
-  .story-container {
-    padding-top: 2.5rem;
+.story-container {
+    padding-top: 1.25rem;
     padding-bottom: 3rem;
   }
   .story-hero-header {
     max-width: 720px;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
   .story-tag {
     color: var(--accent);
@@ -228,11 +228,11 @@ import { orbitStory } from "../../data/orbitStory.js";
   }
 
   /* Pillar 1: Hero Grid */
-  .hero-grid {
+.hero-grid {
     display: grid;
     grid-template-columns: 1.25fr 0.9fr;
-    gap: 1.75rem;
-    margin-bottom: 4.5rem;
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
     align-items: stretch;
   }
   .main-visual-card {
@@ -464,10 +464,27 @@ import { orbitStory } from "../../data/orbitStory.js";
     margin: 0 0.25rem;
   }
 
-  @media (max-width: 768px) {
+@media (max-width: 768px) {
+    .story-container {
+      padding-top: 1rem;
+    }
+    h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+    }
+    .story-subtitle {
+      font-size: 0.98rem;
+    }
     .hero-grid,
     .stage-row {
       grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .stage-visual-card {
+      order: -1;
+    }
+    .stages-list {
+      gap: 3rem;
     }
     .flow-node small {
       display: none;
