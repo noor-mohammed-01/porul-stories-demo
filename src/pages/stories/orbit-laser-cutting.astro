@@ -1,0 +1,480 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { orbitStory } from "../../data/orbitStory.js";
+---
+
+<BaseLayout
+  title={`${orbitStory.title} — Porul.in`}
+  description={orbitStory.subtitle}
+>
+  <!-- Ultra-thin reading progress bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div id="reading-progress" class="progress-fill"></div>
+  </div>
+
+  <article id="story-article" class="container story-container">
+    <!-- Hero Header -->
+    <header class="story-hero-header">
+      <p class="story-tag">{orbitStory.tag}</p>
+      <h1>{orbitStory.title}</h1>
+      <p class="story-subtitle">{orbitStory.subtitle}</p>
+    </header>
+
+    <!-- Pillar 1: Main Machine Image (Left) + Company Snapshot (Right) -->
+    <section class="hero-grid">
+      <div class="main-visual-card">
+        <div class="visual-label">Supplied Machine Profile · STM 3 kW Dual-Pallet Laser</div>
+           <img src={orbitStory.heroImage} alt={orbitStory.title} class="hero-img" />
+      </div>
+
+      <aside class="snapshot-card">
+        <h2>Company Snapshot</h2>
+        <dl>
+          <div>
+            <dt>Location</dt>
+            <dd>{orbitStory.snapshot.location}</dd>
+          </div>
+          <div>
+            <dt>Core Processes</dt>
+            <dd>{orbitStory.snapshot.processes}</dd>
+          </div>
+          <div>
+            <dt>Certification</dt>
+            <dd>{orbitStory.snapshot.certification}</dd>
+          </div>
+          <div>
+            <dt>Materials</dt>
+            <dd>{orbitStory.snapshot.materials}</dd>
+          </div>
+          <div>
+            <dt>Verification</dt>
+            <dd>{orbitStory.snapshot.status}</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <!-- Pillar 2: Scroll-Synced Process Subsections -->
+    <section class="stages-list">
+      {orbitStory.stages.map((stage) => (
+        <div
+          id={`stage-${stage.id}`}
+          class="stage-row reveal-on-scroll"
+          data-stage={stage.id}
+        >
+          <div class="stage-copy">
+            <span class="stage-step">
+              {stage.step} · {stage.shortLabel}
+            </span>
+            <h3>{stage.title}</h3>
+            <p class="ownership-pill">{stage.ownership}</p>
+            <p class="stage-body">{stage.body}</p>
+            <div class="buyer-note">
+              <strong>What buyers check:</strong> {stage.buyerCheck}
+            </div>
+          </div>
+
+          <div class="stage-visual-card" style={`--stage-accent: ${stage.accent}`}>
+            <div class="stage-visual-top">
+              <span>Stage {stage.step} of {orbitStory.stages.length}</span>
+              <span class="live-dot">{stage.shortLabel}</span>
+            </div>
+               <img src={stage.image} alt={stage.title} class="stage-img" loading="lazy" />
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- Closing Quote & Feature CTA -->
+    <section id="feature-cta" class="closing-card">
+      <blockquote>“{orbitStory.quote}”</blockquote>
+      <p class="cta-sub">
+        Want your manufacturing unit profiled with this clarity for OEM and industrial buyers?
+      </p>
+      <a
+        href="https://wa.me/917904942335?text=Hi%20Porul.in%2C%20I%20would%20like%20to%20feature%20our%20manufacturing%20unit."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="feature-btn"
+      >
+        Feature Your Unit →
+      </a>
+    </section>
+  </article>
+
+  <!-- Pillar 3: Sticky Bottom Flowchart Navigation -->
+  <nav class="sticky-flowchart" aria-label="Production workflow navigation">
+    <div class="flowchart-inner">
+      {orbitStory.stages.map((stage, idx) => (
+        <>
+          <button
+            type="button"
+            class={`flow-node ${idx === 0 ? "active" : ""}`}
+            data-target={`stage-${stage.id}`}
+            data-stage={stage.id}
+          >
+            <span class="node-dot"></span>
+            <span class="node-text">
+              <small>{stage.step}</small> {stage.shortLabel}
+            </span>
+          </button>
+          {idx < orbitStory.stages.length - 1 && <span class="flow-line" aria-hidden="true"></span>}
+        </>
+      ))}
+    </div>
+  </nav>
+</BaseLayout>
+
+<script>
+  // @ts-nocheck
+  const progressBar = document.getElementById("reading-progress");
+  const article = document.getElementById("story-article");
+  const stageRows = document.querySelectorAll(".stage-row");
+  const flowButtons = document.querySelectorAll(".flow-node");
+
+  // 1. Top reading progress bar (measures article only, stops at 100% when article ends)
+  function updateProgress() {
+    if (!article || !progressBar) return;
+    const rect = article.getBoundingClientRect();
+    const totalScrollable = article.offsetHeight - window.innerHeight;
+    if (totalScrollable <= 0) return;
+    const scrolled = Math.min(Math.max(-rect.top, 0), totalScrollable);
+    const pct = (scrolled / totalScrollable) * 100;
+    progressBar.style.width = `${pct}%`;
+  }
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  // 2. Smooth fade-in + Sticky bottom flowchart sync (scrolls down AND up)
+  function setActiveStage(stageId) {
+    flowButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.stage === stageId);
+    });
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          setActiveStage(entry.target.dataset.stage);
+        }
+      });
+    },
+    { rootMargin: "-30% 0px -45% 0px", threshold: 0.1 }
+  );
+
+  stageRows.forEach((row) => observer.observe(row));
+
+  // 3. Click any flowchart dot to jump smoothly to that section
+  flowButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.target);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  });
+</script>
+
+<style>
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: transparent;
+    z-index: 60;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.08s linear;
+  }
+
+  .story-container {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+  }
+  .story-hero-header {
+    max-width: 720px;
+    margin-bottom: 2rem;
+  }
+  .story-tag {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .hero-img,
+.stage-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    line-height: 1.15;
+    margin-bottom: 0.85rem;
+  }
+  .story-subtitle {
+    color: var(--muted);
+    font-size: 1.12rem;
+  }
+
+  /* Pillar 1: Hero Grid */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: 1.75rem;
+    margin-bottom: 4.5rem;
+    align-items: stretch;
+  }
+  .main-visual-card {
+    background: #1c1917;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .visual-label {
+    color: #d6d3d1;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+  .hero-svg {
+    width: 100%;
+    height: auto;
+  }
+  .snapshot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .snapshot-card h2 {
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .snapshot-card dl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .snapshot-card dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .snapshot-card dd {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  /* Pillar 2: Scroll-Revealed Stages */
+  .stages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5rem;
+    margin-bottom: 5rem;
+  }
+  .stage-row {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .stage-row.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .stage-step {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .stage-copy h3 {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    line-height: 1.25;
+    margin: 0.35rem 0 0.65rem;
+  }
+  .ownership-pill {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .stage-body {
+    color: var(--muted);
+    margin-bottom: 1.15rem;
+  }
+  .buyer-note {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+  .stage-visual-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+  .stage-visual-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .live-dot {
+    color: var(--stage-accent, var(--accent));
+    font-weight: 700;
+  }
+  .stage-graphic {
+    background: var(--surface-alt);
+    border-radius: 10px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+  }
+  .graphic-step {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--stage-accent, var(--accent));
+    line-height: 1;
+  }
+  .graphic-title {
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    margin: 0.4rem 0 0.3rem;
+  }
+  .graphic-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Closing Quote Card */
+  .closing-card {
+    background: var(--dark);
+    color: #faf8f5;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+  }
+  .closing-card blockquote {
+    font-family: Georgia, serif;
+    font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+    max-width: 38ch;
+    margin: 0 auto 1rem;
+    line-height: 1.4;
+  }
+  .cta-sub {
+    color: #d6d3d1;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+  .feature-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  /* Pillar 3: Sticky Bottom Flowchart */
+  .sticky-flowchart {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: min(94vw, 620px);
+  }
+  .flowchart-inner {
+    background: rgba(28, 25, 23, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  }
+  .flow-node {
+    background: none;
+    border: none;
+    color: #a8a29e;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    font-size: 0.84rem;
+    padding: 0.3rem 0.45rem;
+    border-radius: 999px;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .flow-node .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #57534e;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .flow-node.active {
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .flow-node.active .node-dot {
+    background: #f97316;
+    transform: scale(1.25);
+  }
+  .flow-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+    margin: 0 0.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .hero-grid,
+    .stage-row {
+      grid-template-columns: 1fr;
+    }
+    .flow-node small {
+      display: none;
+    }
+    .flow-node {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.3rem;
+    }
+  }
+</style>

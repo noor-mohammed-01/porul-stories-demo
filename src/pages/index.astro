@@ -1,0 +1,141 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { orbitStory } from "../data/orbitStory.js";
+---
+
+<BaseLayout
+  title="Stories — Porul.in"
+  description="Reported narratives from Tamil Nadu precision engineering."
+>
+  <section class="container listing-wrap">
+    <span class="eyebrow">Company stories</span>
+    <h1>The shops, told properly.</h1>
+    <p class="lead">
+      Reported narratives from Tamil Nadu precision engineering—showing how work actually moves from cut to dispatch.
+    </p>
+
+    <article class="story-preview-card">
+      <div class="preview-visual">
+        <div class="machine-badge">3 kW Fiber Laser · Hosur</div>
+        <img src={orbitStory.heroImage} alt={orbitStory.title} class="preview-img" />
+      </div>
+
+      <div class="preview-body">
+        <p class="meta">{orbitStory.tag}</p>
+        <h2>{orbitStory.title}</h2>
+        <p class="summary">{orbitStory.subtitle}</p>
+        <div class="preview-actions">
+          <a href={`/stories/${orbitStory.slug}`} class="read-btn">
+            Read the story →
+          </a>
+          <span class="iso-pill">{orbitStory.snapshot.certification}</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</BaseLayout>
+
+<style>
+  .listing-wrap {
+    padding: 3rem 1.25rem;
+  }
+  .eyebrow {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .preview-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0.4rem 0 0.75rem;
+    line-height: 1.15;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 60ch;
+    margin-bottom: 2.25rem;
+  }
+  .story-preview-card {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    align-items: center;
+  }
+  .preview-visual {
+    background: #1c1917;
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+  }
+  .machine-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    color: #faf8f5;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .machine-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .meta {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  h2 {
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+  }
+  .summary {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .preview-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .read-btn {
+    background: var(--accent);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .iso-pill {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface-alt);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+  }
+  @media (max-width: 768px) {
+    .story-preview-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
